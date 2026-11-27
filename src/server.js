@@ -6,7 +6,6 @@ import cardsRoutes from "./routes/cards.routes.js";
 import logsRoutes from "./routes/logs.routes.js";
 import doorRoutes from "./routes/door.routes.js";
 import deviceRoutes from "./routes/device.routes.js";
-import { initMqtt, isMqttConnected } from "./services/mqtt.service.js";
 
 dotenv.config();
 
@@ -17,14 +16,10 @@ const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "http://localhost:5173";
 app.use(cors({ origin: CLIENT_ORIGIN, credentials: true }));
 app.use(express.json());
 
-// Inisialisasi koneksi MQTT (subscribe topic scan, siap publish command)
-initMqtt();
-
 app.get("/api/health", (req, res) => {
   res.json({
     status: "ok",
     message: "Server Smart Door Lock berjalan dengan baik.",
-    mqtt_connected: isMqttConnected(),
   });
 });
 
@@ -45,6 +40,11 @@ app.use((err, req, res, next) => {
   res.status(500).json({ message: "Terjadi kesalahan pada server." });
 });
 
-app.listen(PORT, () => {
-  console.log(`Server Smart Door Lock berjalan di http://localhost:${PORT}`);
-});
+// Di laptop: jalan seperti biasa. Di Vercel: tidak perlu listen.
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`Server Smart Door Lock berjalan di http://localhost:${PORT}`);
+  });
+}
+
+export default app;
